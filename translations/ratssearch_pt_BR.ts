@@ -1458,6 +1458,10 @@ Deseja instalar a atualização agora?</translation>
         <source>I Accept</source>
         <translation>Aceito</translation>
     </message>
+    <message>
+        <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+        <translation>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</translation>
+    </message>
 </context>
 <context>
     <name>QObject</name>
@@ -2489,6 +2493,113 @@ Deseja instalar a atualização agora?</translation>
         <location filename="../src/services/update_service.cpp" line="669"/>
         <source>Updates not supported on this platform</source>
         <translation>Atualizações não são compatíveis com esta plataforma</translation>
+    </message>
+</context>
+<context>
+    <name>MediaMetadataWidget</name>
+    <message>
+        <source>Movie / TV information</source>
+        <translation>Informações do filme ou série</translation>
+    </message>
+    <message>
+        <source>TMDB settings</source>
+        <translation>Configurar TMDB</translation>
+    </message>
+    <message>
+        <source>Movie or series title</source>
+        <translation>Título do filme ou série</translation>
+    </message>
+    <message>
+        <source>Any year</source>
+        <translation>Qualquer ano</translation>
+    </message>
+    <message>
+        <source>Release year</source>
+        <translation>Ano de lançamento</translation>
+    </message>
+    <message>
+        <source>Movie or series</source>
+        <translation>Filme ou série</translation>
+    </message>
+    <message>
+        <source>Movie</source>
+        <translation>Filme</translation>
+    </message>
+    <message>
+        <source>TV series</source>
+        <translation>Série de TV</translation>
+    </message>
+    <message>
+        <source>Search TMDB</source>
+        <translation>Buscar no TMDB</translation>
+    </message>
+    <message>
+        <source>Look up selected video titles automatically</source>
+        <translation>Consultar automaticamente os vídeos selecionados</translation>
+    </message>
+    <message>
+        <source>Optional: configure TMDB to display posters.</source>
+        <translation>Opcional: configure o TMDB para exibir capas.</translation>
+    </message>
+    <message>
+        <source>This product uses the TMDB API but is not endorsed or certified by TMDB.</source>
+        <translation>Este produto usa a API do TMDB, mas não é endossado nem certificado pelo TMDB.</translation>
+    </message>
+    <message>
+        <source>Ready to search TMDB.</source>
+        <translation>Pronto para buscar no TMDB.</translation>
+    </message>
+    <message>
+        <source>Metadata is optional. TMDB receives the selected title, not the torrent hash, and your IP address as with any web request. Use only media you are authorized to access.</source>
+        <translation>Os metadados são opcionais. O TMDB recebe o título selecionado, não o hash do torrent, além do seu endereço IP, como em qualquer solicitação web. Use apenas mídias para as quais você tem autorização de acesso.</translation>
+    </message>
+    <message>
+        <source>TMDB API key or read access token:</source>
+        <translation>Chave de API ou token de leitura do TMDB:</translation>
+    </message>
+    <message>
+        <source>Credentials are kept only for this session. Get an API key in your TMDB account.</source>
+        <translation>As credenciais são mantidas apenas nesta sessão. Obtenha uma chave de API na sua conta do TMDB.</translation>
+    </message>
+    <message>
+        <source>Enable online metadata for this session</source>
+        <translation>Ativar metadados on-line nesta sessão</translation>
+    </message>
+    <message>
+        <source>Enter a title before searching.</source>
+        <translation>Informe um título antes da busca.</translation>
+    </message>
+    <message>
+        <source>Looking up title on TMDB...</source>
+        <translation>Consultando título no TMDB...</translation>
+    </message>
+    <message>
+        <source>TMDB lookup failed. Check your credentials or connection.</source>
+        <translation>Falha na consulta ao TMDB. Verifique as credenciais ou a conexão.</translation>
+    </message>
+    <message>
+        <source>TMDB returned an invalid response.</source>
+        <translation>O TMDB retornou uma resposta inválida.</translation>
+    </message>
+    <message>
+        <source>No matching title. Try editing the title, year or type.</source>
+        <translation>Nenhum título correspondente. Tente editar o título, o ano ou o tipo.</translation>
+    </message>
+    <message>
+        <source>Select the correct title</source>
+        <translation>Selecione o título correto</translation>
+    </message>
+    <message>
+        <source>Check the titles and choose the correct match.</source>
+        <translation>Confira os títulos e escolha a correspondência correta.</translation>
+    </message>
+    <message>
+        <source>No synopsis available.</source>
+        <translation>Sinopse indisponível.</translation>
+    </message>
+    <message>
+        <source>Metadata from TMDB (verify the selected title).</source>
+        <translation>Metadados fornecidos pelo TMDB (confira o título selecionado).</translation>
     </message>
 </context>
 </TS>

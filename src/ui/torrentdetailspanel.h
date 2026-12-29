@@ -28,6 +28,8 @@ class Application;
  *
  * Note: Files tree has been moved to TorrentFilesWidget (bottom panel)
  */
+class MediaMetadataWidget;
+
 class TorrentDetailsPanel : public QWidget {
     Q_OBJECT
 
@@ -80,6 +82,7 @@ private:
     // Header section
     QLabel* titleLabel_;
     QLabel* contentTypeLabel_;
+    MediaMetadataWidget* mediaMetadata_;
     QWidget* contentTypeIcon_;
 
     // Info section

@@ -276,3 +276,7 @@ Subscribe to autor (GitHub donations): https://github.com/sponsors/DEgITx
 ## License
 
 [MIT License](https://github.com/DEgITx/rats-search/blob/master/LICENSE) © 2026
+
+### Optional movie and TV metadata (TMDB)
+
+Select a video and use the **Movie / TV information** panel. Configure your own TMDB API key or read access token, enable metadata for the session, and search the title. You can correct the suggested title, year and media type and manually choose a matching entry. Automatic lookup is separately opt-in. Only title metadata queries and image requests are sent to TMDB; no torrent hash or torrent file is sent. Credentials and lookup caches are in memory only. Results are metadata suggestions, not verification of torrent contents. This product uses the TMDB API but is not endorsed or certified by TMDB. See [TMDB API documentation](https://developer.themoviedb.org/docs/).

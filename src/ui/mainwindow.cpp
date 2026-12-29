@@ -1,4 +1,5 @@
 #include "mainwindow.h"
+#include <QPixmapCache>
 #include "searchresultmodel.h"
 #include "theme.h"
 #include "torrentdetailspanel.h"
@@ -1716,7 +1717,8 @@ void MainWindow::showAbout()
 {
     QDialog dialog(this);
     dialog.setWindowTitle(tr("About Rats Search"));
-    dialog.setFixedSize(420, 380);
+    dialog.setMinimumSize(420, 470);
+    dialog.resize(460, 480);
     dialog.setStyleSheet(this->styleSheet());
 
     QVBoxLayout* layout = new QVBoxLayout(&dialog);
@@ -1766,6 +1768,18 @@ void MainWindow::showAbout()
     linkLabel->setObjectName("linkLabel");
     linkLabel->setOpenExternalLinks(true);
     layout->addWidget(linkLabel);
+
+    QPixmap tmdbLogo;
+    if (QPixmapCache::find("rats:tmdb:logo", &tmdbLogo)) {
+        QLabel* tmdbLogoLabel = new QLabel;
+        tmdbLogoLabel->setPixmap(tmdbLogo);
+        tmdbLogoLabel->setAlignment(Qt::AlignCenter);
+        layout->addWidget(tmdbLogoLabel);
+    }
+    QLabel* tmdbCredit = new QLabel(tr("This product uses the TMDB API but is not endorsed or certified by TMDB."));
+    tmdbCredit->setAlignment(Qt::AlignCenter);
+    tmdbCredit->setWordWrap(true);
+    layout->addWidget(tmdbCredit);
 
     layout->addStretch();
 

@@ -1,4 +1,6 @@
 #include "torrentdetailspanel.h"
+#include "ui/media_metadata_widget.h"
+#include "app/config_store.h"
 #include "format.h"
 
 #include "app/application.h"
@@ -87,6 +89,9 @@ void TorrentDetailsPanel::setupUi()
     contentTypeLabel_ = new QLabel();
     contentTypeLabel_->setObjectName("contentTypeLabel");
     mainLayout->addWidget(contentTypeLabel_);
+
+    mediaMetadata_ = new MediaMetadataWidget;
+    mainLayout->addWidget(mediaMetadata_);
 
     // Separator
     QFrame* sep1 = new QFrame();
@@ -429,6 +434,7 @@ void TorrentDetailsPanel::setTorrent(const rats::domain::Torrent& torrent)
 {
     currentTorrent_ = torrent;
     currentHash_ = torrent.hash;
+    mediaMetadata_->setTorrent(torrent, app_ && app_->config() ? app_->config()->language() : QStringLiteral("en"));
 
     // Check voted status from the voting service (distributed store).
     hasVoted_ = (app_ && app_->voting()) ? app_->voting()->hasVoted(torrent.hash) : false;
@@ -508,6 +514,7 @@ void TorrentDetailsPanel::setTorrent(const rats::domain::Torrent& torrent)
 void TorrentDetailsPanel::clear()
 {
     currentHash_.clear();
+    mediaMetadata_->clear();
     currentTorrent_ = rats::domain::Torrent();
     hasVoted_ = false;
 
