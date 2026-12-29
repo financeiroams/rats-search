@@ -2562,6 +2562,26 @@ Deseja instalar a atualização agora?</translation>
         <translation>As credenciais são mantidas apenas nesta sessão. Obtenha uma chave de API na sua conta do TMDB.</translation>
     </message>
     <message>
+        <source>Your credential can be encrypted and remembered for this Windows account. Get an API key in your TMDB account.</source>
+        <translation>Sua credencial pode ser criptografada e salva para esta conta do Windows. Obtenha uma chave de API na sua conta do TMDB.</translation>
+    </message>
+    <message>
+        <source>Remember TMDB credential on this computer</source>
+        <translation>Lembrar a chave do TMDB neste computador</translation>
+    </message>
+    <message>
+        <source>Enable online metadata</source>
+        <translation>Ativar metadados on-line</translation>
+    </message>
+    <message>
+        <source>Enter a valid TMDB API key or read access token.</source>
+        <translation>Informe uma chave de API ou um token de leitura válido do TMDB.</translation>
+    </message>
+    <message>
+        <source>Unable to save TMDB preferences securely.</source>
+        <translation>Não foi possível salvar as preferências do TMDB com segurança.</translation>
+    </message>
+    <message>
         <source>Enable online metadata for this session</source>
         <translation>Ativar metadados on-line nesta sessão</translation>
     </message>
