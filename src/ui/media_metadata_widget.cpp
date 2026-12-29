@@ -1,5 +1,6 @@
 #include "ui/media_metadata_widget.h"
 #include "ui/theme.h"
+#include "app/tmdb_preferences.h"
 
 #include <QBuffer>
 #include <QCheckBox>
@@ -18,6 +19,7 @@
 #include <QPixmapCache>
 #include <QPushButton>
 #include <QRegularExpression>
+#include <QSettings>
 #include <QSignalBlocker>
 #include <QSpinBox>
 #include <QTimer>
@@ -118,6 +120,11 @@ MediaMetadataWidget::MediaMetadataWidget(QWidget* parent) : QWidget(parent)
     automatic_->setEnabled(false);
     layout->addWidget(automatic_);
     connect(automatic_, &QCheckBox::toggled, this, [this](bool enabled) {
+        if (rememberCredential_ && metadataEnabled_ && rats::app::tmdbPersistenceSupported()) {
+            QSettings settings(QStringLiteral("RatsSearch"), QStringLiteral("RatsSearch"));
+            if (!rats::app::saveTmdbPreferences(settings, {credential_, metadataEnabled_, enabled}))
+                status_->setText(tr("Unable to save TMDB preferences securely."));
+        }
         if (enabled)
             scheduleAutomaticSearch();
         else
@@ -168,12 +175,29 @@ MediaMetadataWidget::MediaMetadataWidget(QWidget* parent) : QWidget(parent)
         debounce_->stop();
         cancelRequest();
         clearResults();
-        status_->setText(enabledForSession_ ? tr("Ready to search TMDB.")
+        status_->setText(metadataEnabled_ ? tr("Ready to search TMDB.")
                                            : tr("Optional: configure TMDB to display posters."));
     };
     connect(title_, &QLineEdit::textEdited, this, edited);
     connect(year_, qOverload<int>(&QSpinBox::valueChanged), this, edited);
     connect(kind_, qOverload<int>(&QComboBox::currentIndexChanged), this, edited);
+
+    // Restore the user's prior choice without emitting a new lookup at startup.
+    if (rats::app::tmdbPersistenceSupported()) {
+        QSettings settings(QStringLiteral("RatsSearch"), QStringLiteral("RatsSearch"));
+        if (const auto saved = rats::app::loadTmdbPreferences(settings)) {
+            credential_ = saved->credential;
+            metadataEnabled_ = saved->enabled;
+            rememberCredential_ = true;
+            const QSignalBlocker block(automatic_);
+            automatic_->setEnabled(metadataEnabled_);
+            automatic_->setChecked(saved->automatic);
+            if (metadataEnabled_) {
+                credit_->show();
+                status_->setText(tr("Ready to search TMDB."));
+            }
+        }
+    }
     hide();
 }
 
@@ -209,17 +233,53 @@ void MediaMetadataWidget::configure()
     key->setAccessibleName(keyLabel->text());
     layout->addWidget(keyLabel);
     layout->addWidget(key);
-    layout->addWidget(plainLabel(tr("Credentials are kept only for this session. Get an API key in your TMDB account.")));
+    const bool canRemember = rats::app::tmdbPersistenceSupported();
+    layout->addWidget(plainLabel(canRemember
+        ? tr("Your credential can be encrypted and remembered for this Windows account. Get an API key in your TMDB account.")
+        : tr("Credentials are kept only for this session. Get an API key in your TMDB account.")));
     auto* link = new QLabel(QStringLiteral(
         "<a style=\"color: %1;\" href=\"https://www.themoviedb.org/settings/api\">TMDB API</a>")
         .arg(linkColor));
     link->setOpenExternalLinks(true);
     layout->addWidget(link);
-    auto* enable = new QCheckBox(tr("Enable online metadata for this session"));
-    enable->setChecked(enabledForSession_);
+    auto* remember = new QCheckBox(tr("Remember TMDB credential on this computer"));
+    remember->setChecked(canRemember && rememberCredential_);
+    if (canRemember)
+        layout->addWidget(remember);
+    else {
+        remember->setParent(&dialog);
+        remember->hide();
+    }
+    auto* enable = new QCheckBox(canRemember
+        ? tr("Enable online metadata")
+        : tr("Enable online metadata for this session"));
+    enable->setChecked(metadataEnabled_);
     layout->addWidget(enable);
+    auto* feedback = plainLabel();
+    feedback->setStyleSheet(QStringLiteral("color: %1;").arg(theme.color(QLatin1String("danger")).name()));
+    feedback->hide();
+    layout->addWidget(feedback);
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, [&, this]() {
+        const auto candidate = key->text().trimmed();
+        if ((!candidate.isEmpty() || enable->isChecked()) && !rats::app::validTmdbCredential(candidate)) {
+            feedback->setText(tr("Enter a valid TMDB API key or read access token."));
+            feedback->show();
+            return;
+        }
+        if (canRemember) {
+            QSettings settings(QStringLiteral("RatsSearch"), QStringLiteral("RatsSearch"));
+            const bool saved = remember->isChecked() && !candidate.isEmpty()
+                ? rats::app::saveTmdbPreferences(settings, {candidate, enable->isChecked(), automatic_->isChecked()})
+                : rats::app::forgetTmdbPreferences(settings);
+            if (!saved) {
+                feedback->setText(tr("Unable to save TMDB preferences securely."));
+                feedback->show();
+                return;
+            }
+        }
+        dialog.accept();
+    });
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
     dialog.resize(520, dialog.sizeHint().height());
@@ -228,11 +288,18 @@ void MediaMetadataWidget::configure()
 
     debounce_->stop();
     cancelRequest();
-    credential_ = key->text().trimmed();
-    static const QRegularExpression validCredential(R"(^[A-Za-z0-9._~-]+$)");
-    enabledForSession_ = enable->isChecked() && validCredential.match(credential_).hasMatch();
-    automatic_->setEnabled(enabledForSession_);
-    if (!enabledForSession_) {
+    const auto newCredential = key->text().trimmed();
+    if (newCredential != credential_) {
+        resultCache_.clear();
+        posterCache_.clear();
+        clearResults();
+    }
+    credential_ = newCredential;
+    rememberCredential_ = canRemember && remember->isChecked();
+    metadataEnabled_ = enable->isChecked() && rats::app::validTmdbCredential(credential_);
+    automatic_->setEnabled(metadataEnabled_);
+    if (!metadataEnabled_) {
+        const QSignalBlocker block(automatic_);
         automatic_->setChecked(false);
         resultCache_.clear();
         posterCache_.clear();
@@ -266,7 +333,9 @@ void MediaMetadataWidget::setTorrent(const Torrent& torrent, const QString& lang
     year_->setValue(query.year);
     kind_->setCurrentIndex(kind_->findData(static_cast<int>(query.kind)));
     show();
-    if (enabledForSession_ && automatic_->isChecked())
+    if (metadataEnabled_ && logo_->isHidden())
+        loadAttributionLogo();
+    if (metadataEnabled_ && automatic_->isChecked())
         scheduleAutomaticSearch();
 }
 
@@ -279,7 +348,7 @@ void MediaMetadataWidget::clear()
     title_->clear();
     year_->setValue(0);
     kind_->setCurrentIndex(0);
-    status_->setText(enabledForSession_ ? tr("Ready to search TMDB.")
+    status_->setText(metadataEnabled_ ? tr("Ready to search TMDB.")
                                        : tr("Optional: configure TMDB to display posters."));
     hide();
 }
@@ -308,7 +377,7 @@ void MediaMetadataWidget::clearResults()
 
 void MediaMetadataWidget::scheduleAutomaticSearch()
 {
-    if (enabledForSession_ && automatic_->isChecked() && !selectedHash_.isEmpty() && !title_->text().trimmed().isEmpty())
+    if (metadataEnabled_ && automatic_->isChecked() && !selectedHash_.isEmpty() && !title_->text().trimmed().isEmpty())
         debounce_->start();
 }
 
@@ -317,9 +386,9 @@ void MediaMetadataWidget::search()
     debounce_->stop();
     if (selectedHash_.isEmpty())
         return;
-    if (!enabledForSession_) {
+    if (!metadataEnabled_) {
         configure();
-        if (!enabledForSession_)
+        if (!metadataEnabled_)
             return;
         debounce_->stop();
     }
@@ -482,7 +551,7 @@ void MediaMetadataWidget::loadAttributionLogo()
     const auto body = boundedBody(reply, this);
     connect(reply, &QNetworkReply::finished, this, [this, reply, body]() {
         reply->deleteLater();
-        if (!enabledForSession_ || !successful(reply))
+        if (!metadataEnabled_ || !successful(reply))
             return;
         QPixmap logo;
         if (!logo.loadFromData(*body, "SVG"))
