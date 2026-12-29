@@ -203,6 +203,10 @@ target_link_libraries(ratscore PUBLIC
     Qt6::WebSockets
     rats
 )
+if(WIN32)
+    # Windows Data Protection API for encrypted TMDB credentials.
+    target_link_libraries(ratscore PRIVATE Crypt32)
+endif()
 
 # The GUI / executable layer — everything the app binary compiles beyond the
 # ratscore library: pre-Application bootstrap helpers (src/bootstrap) and the Qt
