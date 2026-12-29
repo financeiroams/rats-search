@@ -1,4 +1,5 @@
 #include "ui/media_metadata_widget.h"
+#include "ui/theme.h"
 
 #include <QBuffer>
 #include <QCheckBox>
@@ -6,7 +7,6 @@
 #include <QDate>
 #include <QDialog>
 #include <QDialogButtonBox>
-#include <QFormLayout>
 #include <QHBoxLayout>
 #include <QImageReader>
 #include <QJsonDocument>
@@ -181,7 +181,21 @@ void MediaMetadataWidget::configure()
 {
     QDialog dialog(this);
     dialog.setWindowTitle(tr("TMDB settings"));
+    dialog.setObjectName(QStringLiteral("tmdbSettingsDialog"));
+    // Use the same active theme as the main window. A scoped background rule
+    // overrides the generic transparent QWidget rule for this top-level dialog.
+    const auto& theme = rats::ui::Theme::instance();
+    const auto background = theme.color(QLatin1String("bg")).name();
+    const auto foreground = theme.color(QLatin1String("text")).name();
+    const auto linkColor = theme.color(QLatin1String("link")).name();
+    dialog.setStyleSheet(theme.styleSheet() + QStringLiteral(
+        "\nQDialog#tmdbSettingsDialog { background-color: %1; color: %2; }\n")
+        .arg(background, foreground));
+    dialog.setAttribute(Qt::WA_StyledBackground, true);
+    dialog.setMinimumWidth(440);
     auto* layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(18, 18, 18, 18);
+    layout->setSpacing(12);
     layout->addWidget(plainLabel(tr("Metadata is optional. TMDB receives the selected title, not the torrent hash, "
                                     "and your IP address as with any web request. Use only media you are authorized to access.")));
     auto* key = new QLineEdit;
@@ -189,11 +203,16 @@ void MediaMetadataWidget::configure()
     key->setMaxLength(4096);
     key->setText(credential_.isEmpty() ? qEnvironmentVariable("TMDB_READ_ACCESS_TOKEN",
                                qEnvironmentVariable("TMDB_API_KEY")) : credential_);
-    auto* form = new QFormLayout;
-    form->addRow(tr("TMDB API key or read access token:"), key);
-    layout->addLayout(form);
+    // Keep the credential field full width, even with longer translations.
+    auto* keyLabel = plainLabel(tr("TMDB API key or read access token:"));
+    keyLabel->setBuddy(key);
+    key->setAccessibleName(keyLabel->text());
+    layout->addWidget(keyLabel);
+    layout->addWidget(key);
     layout->addWidget(plainLabel(tr("Credentials are kept only for this session. Get an API key in your TMDB account.")));
-    auto* link = new QLabel("<a href=\"https://www.themoviedb.org/settings/api\">TMDB API</a>");
+    auto* link = new QLabel(QStringLiteral(
+        "<a style=\"color: %1;\" href=\"https://www.themoviedb.org/settings/api\">TMDB API</a>")
+        .arg(linkColor));
     link->setOpenExternalLinks(true);
     layout->addWidget(link);
     auto* enable = new QCheckBox(tr("Enable online metadata for this session"));
@@ -203,6 +222,7 @@ void MediaMetadataWidget::configure()
     connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
     layout->addWidget(buttons);
+    dialog.resize(520, dialog.sizeHint().height());
     if (dialog.exec() != QDialog::Accepted)
         return;
 
