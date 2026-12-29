@@ -54,13 +54,14 @@ private:
     QLabel* overview_;
     QLabel* credit_;
     QLabel* logo_;
-    QString credential_; // Session only. Never stored in the index or config.
+    QString credential_; // Kept in memory; an optional DPAPI-encrypted copy is user-specific.
     QList<rats::domain::MediaMatch> candidates_;
     QCache<QString, QList<rats::domain::MediaMatch>> resultCache_{100};
     QCache<QString, QPixmap> posterCache_{8 * 1024 * 1024};
     QString selectedHash_;
     QString language_ = QStringLiteral("en");
-    bool enabledForSession_ = false;
+    bool metadataEnabled_ = false;
+    bool rememberCredential_ = true;
     quint64 generation_ = 0;
 };
 
